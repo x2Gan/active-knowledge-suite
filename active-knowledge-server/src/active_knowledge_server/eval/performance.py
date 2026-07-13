@@ -50,9 +50,7 @@ class PerformanceBenchmark:
         )
         self._write_baseline_manifest()
         self._app = build_server_app(self._resolved, cwd=self._root)
-        self._tool_handlers = {
-            tool.name: tool.handler for tool in self._app.inventory.tools
-        }
+        self._tool_handlers = {tool.name: tool.handler for tool in self._app.inventory.tools}
         self._incremental_pipeline = IncrementalIndexPipeline(self._config, cwd=self._root)
         self._incremental_probe_paths = tuple(
             sorted((self._workspace_root / "perf" / "generated").glob("bench_*.c"))
@@ -308,19 +306,12 @@ class PerformanceBenchmark:
         version = self._incremental_version
         for index, path in enumerate(self._incremental_probe_paths):
             path.write_text(
-                (
-                    f"int perf_generated_{index:03d}(void)\n"
-                    "{\n"
-                    f"    return {version + index};\n"
-                    "}\n"
-                ),
+                (f"int perf_generated_{index:03d}(void)\n{{\n    return {version + index};\n}}\n"),
                 encoding="utf-8",
             )
 
     def _prime_incremental_state(self) -> None:
-        state, _, _, _ = self._incremental_pipeline.capture_state(
-            snapshot_id=CURRENT_SNAPSHOT_ID
-        )
+        state, _, _, _ = self._incremental_pipeline.capture_state(snapshot_id=CURRENT_SNAPSHOT_ID)
         self._incremental_pipeline.save_state(state)
 
     def _run_steady_state_workload(self, suite: EvalCaseSuite) -> None:

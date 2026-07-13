@@ -95,9 +95,7 @@ _FAULT_TEXT_RE = re.compile(
     re.IGNORECASE,
 )
 _IDENTIFIER_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-_EXPRESSION_RE = re.compile(
-    r"[A-Za-z_][A-Za-z0-9_]*(?:\s*(?:->|\.)\s*[A-Za-z_][A-Za-z0-9_]*)*"
-)
+_EXPRESSION_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\s*(?:->|\.)\s*[A-Za-z_][A-Za-z0-9_]*)*")
 _CONFIDENCE_BY_RELATION_TYPE = {
     "creates_task": 0.94,
     "runs_in_context": 0.9,
@@ -657,9 +655,7 @@ def _build_function_contexts(
     chunk_records: Sequence[ChunkRecord],
 ) -> tuple[_FunctionContext, ...]:
     entities_by_id = {
-        record.entity_id: record
-        for record in entity_records
-        if record.entity_type == "Function"
+        record.entity_id: record for record in entity_records if record.entity_type == "Function"
     }
     contexts: list[_FunctionContext] = []
     for chunk in chunk_records:

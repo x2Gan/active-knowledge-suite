@@ -27,9 +27,7 @@ def resolve_model(tmp_path: Path, overrides: ConfigDict | None = None) -> Active
             "default_profile": "auto",
         },
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",
@@ -94,13 +92,18 @@ def test_profile_collector_resolves_single_dotconfig_candidate(tmp_path: Path) -
         "enabled": True,
         "source_kind": "dotconfig",
     }
-    assert "CONFIG_RUNTIME_READY" in collected.profile_records[0].metadata["macro_summary"]["enabled_macros"]
+    assert (
+        "CONFIG_RUNTIME_READY"
+        in collected.profile_records[0].metadata["macro_summary"]["enabled_macros"]
+    )
     assert collected.resolution.status == "resolved"
     assert collected.resolution.resolved_profile_id == "mhs003_watch"
     assert collected.resolution.source == "dotconfig_scan"
 
 
-def test_profile_collector_returns_multiple_candidates_for_two_trusted_dotconfigs(tmp_path: Path) -> None:
+def test_profile_collector_returns_multiple_candidates_for_two_trusted_dotconfigs(
+    tmp_path: Path,
+) -> None:
     config = resolve_model(tmp_path)
     workspace_root = Path(config.project.workspace_root)
     write_profile_fixture(
@@ -131,7 +134,9 @@ def test_profile_collector_returns_multiple_candidates_for_two_trusted_dotconfig
     assert collected.resolution.warnings[0].code == "profile.multiple_candidates"
 
 
-def test_profile_collector_configured_default_profile_overrides_auto_and_persists(tmp_path: Path) -> None:
+def test_profile_collector_configured_default_profile_overrides_auto_and_persists(
+    tmp_path: Path,
+) -> None:
     config = resolve_model(
         tmp_path,
         overrides={"project": {"default_profile": "mhs003_sensorhub"}},
@@ -163,7 +168,9 @@ def test_profile_collector_configured_default_profile_overrides_auto_and_persist
     assert collected.resolution.resolved_profile_id == "mhs003_sensorhub"
     assert collected.resolution.source == "local_config"
     assert {record.profile_id for record in stored} == {"mhs003_watch", "mhs003_sensorhub"}
-    assert all(record.metadata["profile_manifest_hash"] == collected.manifest_hash for record in stored)
+    assert all(
+        record.metadata["profile_manifest_hash"] == collected.manifest_hash for record in stored
+    )
 
 
 def write_profile_fixture(

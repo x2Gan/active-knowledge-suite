@@ -7,9 +7,9 @@ from active_knowledge_server.mcp import create_fastmcp_app
 from active_knowledge_server.mcp.schemas import (
     ALL_RESOURCE_URIS,
     ALL_TOOL_NAMES,
+    QUERY_TOOL_NAMES,
     MCPPingResult,
     MCPServerInfoResult,
-    QUERY_TOOL_NAMES,
 )
 
 
@@ -58,7 +58,7 @@ def test_create_fastmcp_app_registers_bootstrap_tools_and_resources(tmp_path: Pa
     assert runtime.inventory.resource_uris == ALL_RESOURCE_URIS
     assert isinstance(handlers["ping"](), MCPPingResult)
     assert isinstance(handlers["server_info"](), MCPServerInfoResult)
-    assert QUERY_TOOL_NAMES == runtime.inventory.tool_names[2:]
+    assert runtime.inventory.tool_names[2:] == QUERY_TOOL_NAMES
 
 
 def test_run_uses_stdio_transport_by_default(tmp_path: Path, monkeypatch) -> None:

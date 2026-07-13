@@ -354,8 +354,8 @@ def _index_health(
             "current_result_status": None,
         }
 
-    current_result_status = None if live_index_status is None else _text(
-        live_index_status.get("result_status")
+    current_result_status = (
+        None if live_index_status is None else _text(live_index_status.get("result_status"))
     )
     if current_result_status is None and latest_index is not None:
         current_result_status = _text(latest_index.get("result_status"))
@@ -371,9 +371,7 @@ def _index_health(
         health_state = "ok"
 
     message = (
-        _text(live_index_status.get("message"))
-        if isinstance(live_index_status, Mapping)
-        else None
+        _text(live_index_status.get("message")) if isinstance(live_index_status, Mapping) else None
     ) or _index_health_message(health_state, result_status=current_result_status)
     return {
         "health_state": health_state,
@@ -523,11 +521,7 @@ def _path_size(path: Path) -> int:
             return path.stat().st_size
         if not path.exists():
             return 0
-        return sum(
-            child.stat().st_size
-            for child in path.rglob("*")
-            if child.is_file()
-        )
+        return sum(child.stat().st_size for child in path.rglob("*") if child.is_file())
     except OSError:
         return 0
 

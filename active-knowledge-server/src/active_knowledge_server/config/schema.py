@@ -187,8 +187,7 @@ class SQLiteTuningConfig(ConfigModel):
             )
         if self.journal_mode != "wal" and self.wal_autocheckpoint_pages is not None:
             raise ValueError(
-                "storage.sqlite.wal_autocheckpoint_pages requires "
-                "storage.sqlite.journal_mode=wal"
+                "storage.sqlite.wal_autocheckpoint_pages requires storage.sqlite.journal_mode=wal"
             )
         return self
 

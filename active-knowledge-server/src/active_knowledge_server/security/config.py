@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from active_knowledge_server.config.schema import ActiveKnowledgeConfig
-from active_knowledge_server.models import QueryResult, Warning as QueryWarning
+from active_knowledge_server.models import QueryResult
+from active_knowledge_server.models import Warning as QueryWarning
 
 
 @dataclass(frozen=True)
@@ -67,9 +68,7 @@ class SecurityValidationResult:
             tool_name="serve",
             summary="Startup was blocked by fail-safe security configuration.",
             warnings=tuple(warning.to_warning() for warning in self.warnings),
-            next_queries=(
-                "Fix the blocked security configuration and restart active-kb serve.",
-            ),
+            next_queries=("Fix the blocked security configuration and restart active-kb serve.",),
             diagnostics={
                 "blocked_reason": "security_config",
                 "warning_codes": codes,

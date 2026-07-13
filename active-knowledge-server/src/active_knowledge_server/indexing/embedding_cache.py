@@ -19,8 +19,8 @@ from active_knowledge_server.indexing.embeddings import (
 )
 from active_knowledge_server.security.secret_scan import (
     SECRET_SCAN_SCHEMA_VERSION,
-    SecretScanReportEntry,
     SecretScanner,
+    SecretScanReportEntry,
 )
 
 INDEX_EMBEDDING_CACHE_SCHEMA_VERSION: Final = "index_embedding_cache.v1"
@@ -313,9 +313,7 @@ def prepare_cached_embeddings(
                     skip_embedding=True,
                     scan_decision=_CachedScanDecision(
                         finding_count=len(scan_result.matches),
-                        reasons=tuple(
-                            dict.fromkeys(match.reason for match in scan_result.matches)
-                        ),
+                        reasons=tuple(dict.fromkeys(match.reason for match in scan_result.matches)),
                         secret_kinds=tuple(
                             dict.fromkeys(match.secret_kind for match in scan_result.matches)
                         ),

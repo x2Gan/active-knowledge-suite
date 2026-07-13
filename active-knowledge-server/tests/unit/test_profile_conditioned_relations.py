@@ -47,9 +47,7 @@ def resolve_model(tmp_path: Path, overrides: ConfigDict | None = None) -> Active
             }
         },
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",
@@ -227,8 +225,7 @@ def test_profile_conditioned_relation_rebuild_plan_only_marks_changed_profiles(
         },
     )
     current = tuple(
-        updated_watch if record.profile_id == "mhs003_watch" else record
-        for record in previous
+        updated_watch if record.profile_id == "mhs003_watch" else record for record in previous
     )
 
     plan = plan_profile_conditioned_relation_rebuild(previous, current)

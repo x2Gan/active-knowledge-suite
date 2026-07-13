@@ -164,9 +164,7 @@ def build_feedback_record(
     created_at = (now or datetime.now(UTC)).astimezone(UTC).replace(microsecond=0)
     feedback_id = build_feedback_id(query=query, created_at=created_at)
     normalized_source_refs = tuple(
-        ref.strip()
-        for ref in source_refs
-        if isinstance(ref, str) and ref.strip()
+        ref.strip() for ref in source_refs if isinstance(ref, str) and ref.strip()
     )
     if not normalized_source_refs:
         normalized_source_refs = (f"{_DEFAULT_FEEDBACK_SOURCE_REF_PREFIX}:{feedback_id}",)
@@ -387,9 +385,7 @@ def render_learned_seed_draft(record: FeedbackRecord) -> str:
     if record.note:
         sections.extend(["## Reviewer Notes", "", record.note, ""])
     helpful = [
-        item
-        for item in record.evidence_feedback
-        if item.verdict in {"useful", "accepted_final"}
+        item for item in record.evidence_feedback if item.verdict in {"useful", "accepted_final"}
     ]
     if helpful:
         sections.extend(["## Helpful Evidence", ""])

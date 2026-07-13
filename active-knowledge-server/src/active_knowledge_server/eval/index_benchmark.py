@@ -336,7 +336,9 @@ def summarize_index_benchmark_records(
 
     recommendations: list[IndexBenchmarkRecommendation] = []
     observed_risks = sorted({risk for item in scenario_summaries for risk in item.risk_flags})
-    scenarios_by_family: dict[tuple[object, ...], list[IndexBenchmarkScenarioSummary]] = defaultdict(list)
+    scenarios_by_family: dict[tuple[object, ...], list[IndexBenchmarkScenarioSummary]] = (
+        defaultdict(list)
+    )
     for summary in scenario_summaries:
         scenarios_by_family[_family_key_for_scenario(summary.key)].append(summary)
     for family_key in sorted(scenarios_by_family):
@@ -371,10 +373,12 @@ def render_index_benchmark_markdown(report: IndexBenchmarkReport) -> str:
         "## Recommendations",
     ]
     if not report.recommendations:
-        lines.extend([
-            "",
-            "No stable recommendation could be derived from the provided scenarios.",
-        ])
+        lines.extend(
+            [
+                "",
+                "No stable recommendation could be derived from the provided scenarios.",
+            ]
+        )
     else:
         lines.append("")
         for recommendation in report.recommendations:
@@ -568,7 +572,9 @@ def _build_scenario_summary(
     reference_rss = MetricSummary.from_samples(
         tuple(float(record.get("rss_delta_bytes", 0.0)) for record in reference_samples)
     )
-    result_status_counts = Counter(str(record.get("result_status", "unknown")) for record in samples)
+    result_status_counts = Counter(
+        str(record.get("result_status", "unknown")) for record in samples
+    )
     validate_status_counts = Counter(
         str(_mapping(record.get("validate")).get("status", "not_run")) for record in samples
     )
@@ -584,7 +590,9 @@ def _build_scenario_summary(
         max_warning_count = max(max_warning_count, int(record.get("warning_count", 0)))
         warning_code_counts.update(str(code) for code in record.get("warning_codes", []))
         storage_files = _mapping(record.get("storage_files"))
-        metadata_db_bytes_max = max(metadata_db_bytes_max, int(storage_files.get("metadata_db_bytes", 0)))
+        metadata_db_bytes_max = max(
+            metadata_db_bytes_max, int(storage_files.get("metadata_db_bytes", 0))
+        )
         metadata_wal_bytes_max = max(
             metadata_wal_bytes_max,
             int(storage_files.get("metadata_wal_bytes", 0)),
@@ -656,15 +664,22 @@ def _risk_flags_for_summary(
         risks.append("failed_result")
     if result_status_counts.get("blocked", 0) > 0:
         risks.append("blocked_result")
-    if sum(
-        count for status, count in validate_status_counts.items() if status not in {"ok", "not_run"}
-    ) > 0:
+    if (
+        sum(
+            count
+            for status, count in validate_status_counts.items()
+            if status not in {"ok", "not_run"}
+        )
+        > 0
+    ):
         risks.append("validate_failed")
     if max_warning_count > 0:
         risks.append("warnings_present")
     if any("lock" in code for code in warning_code_counts):
         risks.append("sqlite_lock_warning")
-    if any(code.startswith("vector.") or code.startswith("embedding.") for code in warning_code_counts):
+    if any(
+        code.startswith("vector.") or code.startswith("embedding.") for code in warning_code_counts
+    ):
         risks.append("vector_write_warning")
     if readonly_probe.get("busy_count") is not None and readonly_probe["busy_count"].p95 > 0:
         risks.append("readonly_busy")
@@ -691,18 +706,12 @@ def _recommend_family_scenario(
         "memory_gt_2x_reference",
         "readonly_probe_error",
     }
-    eligible = [
-        summary
-        for summary in scenarios
-        if not hard_risks.intersection(summary.risk_flags)
-    ]
+    eligible = [summary for summary in scenarios if not hard_risks.intersection(summary.risk_flags)]
     if not eligible:
         return None
     fastest = min(eligible, key=lambda item: item.wall_seconds.p50)
     near_fastest = [
-        item
-        for item in eligible
-        if item.wall_seconds.p50 <= fastest.wall_seconds.p50 * 1.05
+        item for item in eligible if item.wall_seconds.p50 <= fastest.wall_seconds.p50 * 1.05
     ]
     chosen = min(
         near_fastest,
@@ -778,9 +787,7 @@ def _readonly_probe_summary(readonly_probe: dict[str, MetricSummary]) -> str:
     busy = readonly_probe.get("busy_count")
     if p50 is None and p95 is None and busy is None:
         return "-"
-    latency_text = (
-        f"{0.0 if p50 is None else p50.p50:.2f}/{0.0 if p95 is None else p95.p50:.2f}"
-    )
+    latency_text = f"{0.0 if p50 is None else p50.p50:.2f}/{0.0 if p95 is None else p95.p50:.2f}"
     if busy is None:
         return latency_text
     return f"{latency_text} busy={busy.p50:.1f}"
@@ -822,7 +829,9 @@ def _build_resume_comparisons(
         comparisons.append(
             {
                 "scenario": _resume_comparison_label(resumed.key),
-                "interrupt_after_task_percent": 0 if interrupt_percent is None else interrupt_percent,
+                "interrupt_after_task_percent": 0
+                if interrupt_percent is None
+                else interrupt_percent,
                 "fresh_wall_p50": fresh.wall_seconds.p50,
                 "resumed_wall_p50": resumed.wall_seconds.p50,
                 "expected_remaining_wall_p50": expected_remaining_wall,

@@ -17,14 +17,14 @@ from active_knowledge_server.indexing.jobs import (
     get_task_state,
     list_task_states,
     parse_timestamp,
-    record_task_attempt,
     record_task_applied_checkpoint,
+    record_task_attempt,
     record_task_collected_checkpoint,
     set_task_state,
     task_attempt_key,
-    task_has_attempt_record,
     task_checkpoint_key,
     task_has_applied_checkpoint,
+    task_has_attempt_record,
 )
 from active_knowledge_server.indexing.tasks import IndexTask
 from active_knowledge_server.storage.sqlite_store import migrate_sqlite_store

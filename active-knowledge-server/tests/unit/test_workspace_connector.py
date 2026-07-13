@@ -201,7 +201,6 @@ def test_workspace_scan_emits_file_level_progress(tmp_path: Path) -> None:
     assert events[0].relative_path == "."
     assert any(event.kind == "directory" and event.relative_path == "drivers" for event in events)
     assert any(
-        event.kind == "file" and event.relative_path == "drivers/input/button.c"
-        for event in events
+        event.kind == "file" and event.relative_path == "drivers/input/button.c" for event in events
     )
     assert events[-1].files_scanned == len(inventory.files)

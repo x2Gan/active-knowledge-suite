@@ -53,7 +53,7 @@ class WorkspaceTreeNode:
     module_count: int
     key_files: tuple[str, ...] = ()
     key_modules: tuple[str, ...] = ()
-    children: tuple["WorkspaceTreeNode", ...] = ()
+    children: tuple[WorkspaceTreeNode, ...] = ()
     metadata: Mapping[str, object] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, object]:
@@ -159,6 +159,47 @@ class WorkspaceMapArtifact:
             },
             "metadata": dict(self.metadata),
         }
+
+    @classmethod
+    def from_dict(cls, payload: Mapping[str, object]) -> WorkspaceMapArtifact:
+        """Rehydrate one persisted workspace-map artifact."""
+
+        raw_views = payload.get("views")
+        if not isinstance(raw_views, Mapping):
+            raise ValueError("workspace map artifact has no views mapping")
+        raw_tree = payload.get("workspace_tree")
+        if not isinstance(raw_tree, Mapping):
+            raise ValueError("workspace map artifact has no workspace tree")
+        return cls(
+            schema_version=str(payload.get("schema_version", "")),
+            snapshot_id=str(payload.get("snapshot_id", "")),
+            workspace_root=str(payload.get("workspace_root", "")),
+            inventory_hash=str(payload.get("inventory_hash", "")),
+            generated_at=str(payload.get("generated_at", "")),
+            summary=_mapping_payload(payload.get("summary")),
+            workspace_tree=_workspace_tree_from_dict(raw_tree),
+            views={
+                str(name): _workspace_view_from_dict(value)
+                for name, value in raw_views.items()
+                if isinstance(value, Mapping)
+            },
+            metadata=_mapping_payload(payload.get("metadata")),
+        )
+
+
+def load_workspace_map_artifact(path: Path) -> WorkspaceMapArtifact:
+    """Load a previously published workspace map without rescanning the workspace."""
+
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, Mapping):
+        raise ValueError(f"workspace map artifact is not an object: {path}")
+    artifact = WorkspaceMapArtifact.from_dict(payload)
+    if artifact.schema_version != WORKSPACE_MAP_SCHEMA_VERSION:
+        raise ValueError(
+            f"workspace map schema is {artifact.schema_version!r}; "
+            f"expected {WORKSPACE_MAP_SCHEMA_VERSION!r}"
+        )
+    return artifact
 
 
 @dataclass(frozen=True)
@@ -753,13 +794,9 @@ def _build_profile_view(
 ) -> WorkspaceProjectionView:
     entity_by_id = {entity.entity_id: entity for entity in entities}
     file_entity_id_by_file_id = {
-        entity.file_id: entity.entity_id
-        for entity in entities
-        if entity.entity_type == "File"
+        entity.file_id: entity.entity_id for entity in entities if entity.entity_type == "File"
     }
-    grouped_relations: dict[str, dict[str, set[str]]] = defaultdict(
-        lambda: defaultdict(set)
-    )
+    grouped_relations: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     for relation in relations:
         status = _PROFILE_STATUS_BY_RELATION.get(relation.relation_type)
         if status is None or relation.profile_id == ALL_SCOPE:
@@ -916,9 +953,7 @@ def _module_mappings(
     relations: Sequence[RelationRecord],
 ) -> tuple[dict[str, tuple[str, ...]], dict[str, tuple[str, ...]]]:
     modules_by_id = {
-        entity.entity_id: entity
-        for entity in entities
-        if entity.entity_type == "Module"
+        entity.entity_id: entity for entity in entities if entity.entity_type == "Module"
     }
     module_paths: dict[str, set[str]] = defaultdict(set)
     for module in modules_by_id.values():
@@ -1063,6 +1098,71 @@ def _artifact_file_name(snapshot_id: str) -> str:
         return "current.json"
     safe = re.sub(r"[^A-Za-z0-9._-]+", "_", snapshot_id).strip("_") or "snapshot"
     return f"{safe}.json"
+
+
+def _mapping_payload(value: object) -> Mapping[str, object]:
+    return {str(key): item for key, item in value.items()} if isinstance(value, Mapping) else {}
+
+
+def _workspace_tree_from_dict(payload: Mapping[str, object]) -> WorkspaceTreeNode:
+    raw_children = payload.get("children")
+    return WorkspaceTreeNode(
+        node_id=str(payload.get("node_id", "")),
+        name=str(payload.get("name", "")),
+        path=str(payload.get("path", "")),
+        role=str(payload.get("role", "")),
+        layer=_optional_text(payload.get("layer")),
+        domain=_optional_text(payload.get("domain")),
+        feature=_optional_text(payload.get("feature")),
+        summary=str(payload.get("summary", "")),
+        direct_file_count=int(payload.get("direct_file_count", 0)),
+        total_file_count=int(payload.get("total_file_count", 0)),
+        module_count=int(payload.get("module_count", 0)),
+        key_files=_text_tuple(payload.get("key_files")),
+        key_modules=_text_tuple(payload.get("key_modules")),
+        children=tuple(
+            _workspace_tree_from_dict(item) for item in raw_children if isinstance(item, Mapping)
+        )
+        if isinstance(raw_children, Sequence) and not isinstance(raw_children, (str, bytes))
+        else (),
+        metadata=_mapping_payload(payload.get("metadata")),
+    )
+
+
+def _workspace_view_from_dict(payload: Mapping[str, object]) -> WorkspaceProjectionView:
+    raw_items = payload.get("items")
+    return WorkspaceProjectionView(
+        view_name=str(payload.get("view_name", "")),
+        summary=str(payload.get("summary", "")),
+        items=tuple(
+            WorkspaceViewItem(
+                item_id=str(item.get("item_id", "")),
+                kind=str(item.get("kind", "")),
+                name=str(item.get("name", "")),
+                summary=str(item.get("summary", "")),
+                source_paths=_text_tuple(item.get("source_paths")),
+                module_names=_text_tuple(item.get("module_names")),
+                entity_ids=_text_tuple(item.get("entity_ids")),
+                related_items=_text_tuple(item.get("related_items")),
+                metadata=_mapping_payload(item.get("metadata")),
+            )
+            for item in raw_items
+            if isinstance(item, Mapping)
+        )
+        if isinstance(raw_items, Sequence) and not isinstance(raw_items, (str, bytes))
+        else (),
+        metadata=_mapping_payload(payload.get("metadata")),
+    )
+
+
+def _text_tuple(value: object) -> tuple[str, ...]:
+    if not isinstance(value, Sequence) or isinstance(value, (str, bytes)):
+        return ()
+    return tuple(str(item) for item in value)
+
+
+def _optional_text(value: object) -> str | None:
+    return value if isinstance(value, str) else None
 
 
 def _utc_now() -> str:

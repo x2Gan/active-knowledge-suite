@@ -339,8 +339,7 @@ void os_panic_handle(void *context)
     ]
     assert runtime_relations
     assert all(
-        record.metadata["extractor"] == "runtime_pattern_extractor"
-        for record in runtime_relations
+        record.metadata["extractor"] == "runtime_pattern_extractor" for record in runtime_relations
     )
     assert all("confidence" in record.metadata for record in runtime_relations)
     assert all("evidence_id" in record.metadata for record in runtime_relations)

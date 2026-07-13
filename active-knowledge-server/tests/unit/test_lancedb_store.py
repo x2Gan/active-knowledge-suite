@@ -287,6 +287,7 @@ def test_vector_upsert_validates_payload_before_metadata_refs(
         file_id="file-overlay",
         content_hash="hash:bad",
     )
+
     def drop_collection_rows(
         root: Path,
         object_type: lancedb_store.VectorObjectType,

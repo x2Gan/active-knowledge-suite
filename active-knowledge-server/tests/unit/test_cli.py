@@ -2427,7 +2427,9 @@ def test_release_checklist_json_reports_pass_with_complete_artifacts(
     manifest_path = workdir / "baseline" / "manifest.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(
-        json.dumps(_complete_release_manifest(source_docs_root=source_docs), indent=2, sort_keys=True)
+        json.dumps(
+            _complete_release_manifest(source_docs_root=source_docs), indent=2, sort_keys=True
+        )
         + "\n",
         encoding="utf-8",
     )
@@ -2506,7 +2508,9 @@ def test_release_checklist_json_blocks_on_tracked_local_files(
     manifest_path = workdir / "baseline" / "manifest.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(
-        json.dumps(_complete_release_manifest(source_docs_root=source_docs), indent=2, sort_keys=True)
+        json.dumps(
+            _complete_release_manifest(source_docs_root=source_docs), indent=2, sort_keys=True
+        )
         + "\n",
         encoding="utf-8",
     )

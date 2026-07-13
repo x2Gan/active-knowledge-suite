@@ -91,6 +91,7 @@ from active_knowledge_server.indexing.jobs import (
     JobStateTransitionError,
     SQLiteJobStore,
     lock_expired,
+    summarize_job_metadata,
 )
 from active_knowledge_server.mcp.schemas import ALL_TOOL_NAMES, MCP_INTERFACE_SCHEMA_VERSION
 from active_knowledge_server.models import QueryResult, Warning
@@ -1124,6 +1125,11 @@ def handle_init(args: argparse.Namespace) -> int:
         storage_validation=index_status["storage_validation"],
     )
     profile_status, profile_warnings = collect_profile_status(resolved)
+    observability = collect_observability_status(
+        resolved,
+        layout=layout,
+        index_status=index_status,
+    )
     warnings = collect_cli_warnings(
         [warning.to_dict() for warning in result.warnings],
         baseline_warnings,
@@ -1139,6 +1145,7 @@ def handle_init(args: argparse.Namespace) -> int:
         "baseline_reuse": baseline_reuse,
         "profile": profile_status,
         "index": index_status,
+        "observability": observability,
         "config": summary,
     }
     if args.format == "json":
@@ -1512,9 +1519,7 @@ def build_index_job_payload(
     return {
         "schema_version": _INDEX_JOB_CONTRACT_SCHEMA_VERSION,
         "job_id": (
-            resume_policy.get("planned_job_id")
-            if job_context is None
-            else job_context.job.job_id
+            resume_policy.get("planned_job_id") if job_context is None else job_context.job.job_id
         ),
         "status": status,
         "resumed": False if job_context is None else job_context.resumed,
@@ -1812,14 +1817,10 @@ def load_explicit_resumable_index_job(
     if job.status not in RESUMABLE_INDEX_JOB_STATUSES:
         raise ConfigError(f"index job {job_id!r} is not resumable from status {job.status!r}.")
     if str(job.metadata.get("plan_signature", "")) != plan_signature_digest:
-        raise ConfigError(
-            f"index job {job_id!r} is not compatible with the current index plan."
-        )
+        raise ConfigError(f"index job {job_id!r} is not compatible with the current index plan.")
     for key, expected in metadata_match.items():
         if job.metadata.get(key) != expected:
-            raise ConfigError(
-                f"index job {job_id!r} does not match current {key}={expected!r}."
-            )
+            raise ConfigError(f"index job {job_id!r} does not match current {key}={expected!r}.")
     if job.metadata.get("execution_state") == "superseded":
         raise ConfigError(f"index job {job_id!r} was superseded and cannot be resumed.")
     if bool(job.metadata.get("cancelled")):
@@ -2655,7 +2656,9 @@ def handle_release_checklist(args: argparse.Namespace) -> int:
     resolved = resolve_from_args(args)
     layout = layout_from_config(resolved)
     repo_root = discover_release_repo_root(Path.cwd())
-    readme_path = Path(args.readme) if args.readme is not None else default_release_readme_path(repo_root)
+    readme_path = (
+        Path(args.readme) if args.readme is not None else default_release_readme_path(repo_root)
+    )
     remote_config_path = (
         Path(args.remote_config)
         if args.remote_config is not None
@@ -2864,7 +2867,9 @@ def build_baseline_manifest_payload(
     extractor_versions = {
         "snapshot_collector": SNAPSHOT_COLLECTOR_SCHEMA_VERSION,
         "profile_collector": PROFILE_COLLECTOR_SCHEMA_VERSION,
-        "code_indexer": str(result.get("code_indexer_schema_version") or CODE_INDEXER_SCHEMA_VERSION),
+        "code_indexer": str(
+            result.get("code_indexer_schema_version") or CODE_INDEXER_SCHEMA_VERSION
+        ),
         "doc_indexer": str(result.get("doc_indexer_schema_version") or DOC_INDEXER_SCHEMA_VERSION),
         "profile_conditioned_relations": str(
             result.get("relation_schema_version") or PROFILE_CONDITIONED_RELATION_SCHEMA_VERSION
@@ -2907,7 +2912,9 @@ def discover_release_repo_root(cwd: Path) -> Path | None:
     """Discover the repository root that contains release assets."""
 
     for candidate in (cwd, *cwd.parents):
-        if (candidate / "README.md").exists() and (candidate / "examples" / "remote-shared.yaml").exists():
+        if (candidate / "README.md").exists() and (
+            candidate / "examples" / "remote-shared.yaml"
+        ).exists():
             return candidate
     for candidate in (cwd, *cwd.parents):
         if (candidate / ".git").exists() and (candidate / "README.md").exists():
@@ -3036,7 +3043,9 @@ def build_performance_gate_check(report: EvalRunReport) -> dict[str, object]:
     """Validate the performance gate portion of the release checklist."""
 
     performance_gate = report.metrics.get("performance_gate", {})
-    passed = bool(performance_gate.get("passed", report.status == "pass")) and report.status == "pass"
+    passed = (
+        bool(performance_gate.get("passed", report.status == "pass")) and report.status == "pass"
+    )
     return {
         "check_id": "performance_gate_passed",
         "status": "pass" if passed else "fail",
@@ -3332,9 +3341,7 @@ def run_full_index(
         target=write_target,
         staging_storage=staging_storage,
     )
-    request = StorageWriteRequest(
-        target=write_target, operation_mode=cast(Any, operation_mode)
-    )
+    request = StorageWriteRequest(target=write_target, operation_mode=cast(Any, operation_mode))
 
     if target == "baseline":
         baseline_path = configured_sqlite_paths(runtime_model, cwd=cwd)["baseline_metadata"]
@@ -3813,11 +3820,7 @@ def _top_slowest_items(
     limit: int = 5,
 ) -> tuple[dict[str, object], ...]:
     ranked = sorted(
-        (
-            dict(item)
-            for item in items
-            if isinstance(item.get("elapsed_seconds"), (int, float))
-        ),
+        (dict(item) for item in items if isinstance(item.get("elapsed_seconds"), (int, float))),
         key=lambda item: float(item["elapsed_seconds"]),
         reverse=True,
     )
@@ -3836,9 +3839,7 @@ def rebuild_vectors(
     model = resolved.model
     cwd = Path.cwd()
     write_target = storage_write_target_for_cli_target(target)
-    request = StorageWriteRequest(
-        target=write_target, operation_mode=cast(Any, operation_mode)
-    )
+    request = StorageWriteRequest(target=write_target, operation_mode=cast(Any, operation_mode))
 
     if target == "baseline":
         baseline_path = configured_sqlite_paths(model, cwd=cwd)["baseline_metadata"]
@@ -4098,7 +4099,7 @@ def collect_index_status(
             "snapshot_id": job.snapshot_id,
             "profile_id": job.profile_id,
             "error_summary": job.error_summary,
-            "metadata": dict(job.metadata),
+            "metadata": summarize_job_metadata(job.metadata),
         }
         for job in recent_jobs_raw
     )

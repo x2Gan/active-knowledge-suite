@@ -7,9 +7,8 @@ from active_knowledge_server.config.loader import ConfigDict, resolve_config
 from active_knowledge_server.config.schema import ActiveKnowledgeConfig
 from active_knowledge_server.models.query import QueryRequest
 from active_knowledge_server.models.responses import Warning
-from active_knowledge_server.models.routing import RouteTraceEntry, RouterDecision, ToolPlan
+from active_knowledge_server.models.routing import RouterDecision, RouteTraceEntry, ToolPlan
 from active_knowledge_server.query import QueryService
-from active_knowledge_server.storage import EntityRecord, LogicalEntity, ProfileRecord, QueryScope, RelationRecord
 from active_knowledge_server.query.retrievers import (
     FullTextMatchResult,
     FullTextSearchRequest,
@@ -24,6 +23,13 @@ from active_knowledge_server.query.retrievers import (
     VectorMatchResult,
     VectorSearchRequest,
     VectorSearchResult,
+)
+from active_knowledge_server.storage import (
+    EntityRecord,
+    LogicalEntity,
+    ProfileRecord,
+    QueryScope,
+    RelationRecord,
 )
 
 
@@ -99,10 +105,14 @@ class StubProfileAwareReader:
         return tuple(profile for profile in self.profiles if profile.snapshot_id == snapshot_id)
 
     def logical_entities(self, scope: QueryScope) -> tuple[LogicalEntity, ...]:
-        return tuple(entity for entity in self.entities if entity.record.snapshot_id == scope.snapshot_id)
+        return tuple(
+            entity for entity in self.entities if entity.record.snapshot_id == scope.snapshot_id
+        )
 
     def iter_relations(self, scope: QueryScope) -> tuple[RelationRecord, ...]:
-        return tuple(relation for relation in self.relations if relation.snapshot_id == scope.snapshot_id)
+        return tuple(
+            relation for relation in self.relations if relation.snapshot_id == scope.snapshot_id
+        )
 
 
 @dataclass
@@ -130,9 +140,7 @@ def resolve_model(tmp_path: Path, overrides: ConfigDict | None = None) -> Active
             "default_profile": "auto",
         },
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",
@@ -951,9 +959,7 @@ def make_decision(
         },
         retriever_weights=weights,
         tool_plan=ToolPlan(route_mode="explore", primary_tool="kb_search"),
-        route_trace=(
-            RouteTraceEntry(stage="route", summary="stub", details={}),
-        ),
+        route_trace=(RouteTraceEntry(stage="route", summary="stub", details={}),),
     )
 
 

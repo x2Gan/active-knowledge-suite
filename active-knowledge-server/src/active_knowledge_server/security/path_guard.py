@@ -9,7 +9,8 @@ from pathlib import Path
 from typing import Any, NoReturn
 
 from active_knowledge_server.config.schema import ActiveKnowledgeConfig
-from active_knowledge_server.models import QueryResult, Warning as QueryWarning
+from active_knowledge_server.models import QueryResult
+from active_knowledge_server.models import Warning as QueryWarning
 
 
 @dataclass(frozen=True)

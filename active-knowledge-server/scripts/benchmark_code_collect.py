@@ -17,10 +17,10 @@ from active_knowledge_server.config.loader import resolve_config, set_nested
 from active_knowledge_server.connectors.workspace import WorkspaceConnector
 from active_knowledge_server.indexing import CURRENT_SNAPSHOT_ID
 from active_knowledge_server.indexing.code_indexer import (
-    _CodeCollectTask,
-    _CollectedCodeEntry,
     _WORKSPACE_LANGUAGE_SET,
+    _CodeCollectTask,
     _collect_code_entry_task,
+    _CollectedCodeEntry,
 )
 from active_knowledge_server.indexing.parallel import parallel_map_ordered, resolve_indexing_workers
 
@@ -292,7 +292,9 @@ def _render_summary_markdown(payload: dict[str, Any]) -> str:
             if reference_p50 is not None and wall_p50 > 0
             else "n/a"
         )
-        equivalent = "yes" if all(bool(item["equivalent_to_thread_baseline"]) for item in records) else "no"
+        equivalent = (
+            "yes" if all(bool(item["equivalent_to_thread_baseline"]) for item in records) else "no"
+        )
         lines.append(
             f"| {mode} | {len(records)} | {wall_p50:.3f} | {cpu_p50:.3f} | "
             f"{parser_p50:.3f} | {speedup} | {equivalent} |"

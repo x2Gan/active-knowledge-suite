@@ -222,9 +222,7 @@ def parallel_map_ordered(
     next_index = 0
     done_count = 0
     futures: dict[Future[_OutputT], tuple[str, _InputT]] = {}
-    executor_cls = (
-        ProcessPoolExecutor if workers.executor_kind == "process" else ThreadPoolExecutor
-    )
+    executor_cls = ProcessPoolExecutor if workers.executor_kind == "process" else ThreadPoolExecutor
 
     with executor_cls(max_workers=workers.workers) as executor:
         while next_index < len(ordered_items) or futures:

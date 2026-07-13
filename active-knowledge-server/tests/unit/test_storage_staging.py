@@ -37,9 +37,7 @@ def resolve_test_config(tmp_path: Path):
         },
         "project": {"workspace_root": str(workspace)},
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",
@@ -217,11 +215,13 @@ def test_publish_pointer_switch_keeps_old_live_until_activation(tmp_path: Path) 
 
     assert not staging.staging.metadata_path.exists()
     assert not staging.staging.vector_path.exists()
-    assert configured_sqlite_paths(resolved.model, cwd=tmp_path)["overlay_metadata"] == (
-        raw_sqlite_paths["overlay_metadata"]
+    assert (
+        configured_sqlite_paths(resolved.model, cwd=tmp_path)["overlay_metadata"]
+        == (raw_sqlite_paths["overlay_metadata"])
     )
-    assert configured_lancedb_paths(resolved.model, cwd=tmp_path)["overlay"] == (
-        raw_vector_paths["overlay"]
+    assert (
+        configured_lancedb_paths(resolved.model, cwd=tmp_path)["overlay"]
+        == (raw_vector_paths["overlay"])
     )
     assert _read_marker_db(raw_sqlite_paths["overlay_metadata"]) == "old-live"
     assert _read_vector_marker(raw_vector_paths["overlay"]) == "old-live"
@@ -234,12 +234,12 @@ def test_publish_pointer_switch_keeps_old_live_until_activation(tmp_path: Path) 
     assert configured_lancedb_paths(resolved.model, cwd=tmp_path)["overlay"] == (
         published.vector_path
     )
-    assert _read_marker_db(configured_sqlite_paths(resolved.model, cwd=tmp_path)["overlay_metadata"]) == (
-        "new-staging"
-    )
-    assert _read_vector_marker(configured_lancedb_paths(resolved.model, cwd=tmp_path)["overlay"]) == (
-        "new-staging"
-    )
+    assert _read_marker_db(
+        configured_sqlite_paths(resolved.model, cwd=tmp_path)["overlay_metadata"]
+    ) == ("new-staging")
+    assert _read_vector_marker(
+        configured_lancedb_paths(resolved.model, cwd=tmp_path)["overlay"]
+    ) == ("new-staging")
 
 
 def test_staging_resolution_ignores_active_publish_pointer(tmp_path: Path) -> None:

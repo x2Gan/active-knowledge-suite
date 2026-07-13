@@ -46,6 +46,8 @@ RESUMABLE_INDEX_JOB_STATUSES: Final[tuple[JobStatus, ...]] = (
 INDEX_JOB_LOCK_ID: Final = "index:overlay"
 INDEX_TASK_CHECKPOINT_SCHEMA_VERSION: Final = "index_task_checkpoint.v1"
 INDEX_TASK_ATTEMPT_SCHEMA_VERSION: Final = "index_task_attempt.v1"
+_STATUS_METADATA_MAX_ITEMS: Final = 16
+_STATUS_METADATA_MAX_TEXT: Final = 512
 _JOB_STATUS_TRANSITIONS: Final[dict[JobStatus, tuple[JobStatus, ...]]] = {
     "pending": ("discovering", "failed"),
     "discovering": ("parsing", "failed", "partial_ready"),
@@ -147,6 +149,36 @@ class IndexTaskAttempt:
             "started_at": self.started_at,
             "metadata": dict(self.metadata),
         }
+
+
+def summarize_job_metadata(metadata: Mapping[str, Any]) -> StorageMetadata:
+    """Return bounded job metadata suitable for CLI and MCP status responses."""
+
+    return cast(StorageMetadata, _summarize_status_value(dict(metadata), depth=0))
+
+
+def _summarize_status_value(value: Any, *, depth: int) -> Any:
+    if isinstance(value, str):
+        return (
+            value
+            if len(value) <= _STATUS_METADATA_MAX_TEXT
+            else (value[:_STATUS_METADATA_MAX_TEXT] + "…")
+        )
+    if isinstance(value, Mapping):
+        if depth >= 4:
+            return {"truncated": True, "key_count": len(value)}
+        return {
+            str(key): _summarize_status_value(item, depth=depth + 1) for key, item in value.items()
+        }
+    if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)):
+        preview = [
+            _summarize_status_value(item, depth=depth + 1)
+            for item in value[:_STATUS_METADATA_MAX_ITEMS]
+        ]
+        if len(value) > _STATUS_METADATA_MAX_ITEMS:
+            preview.append({"truncated": True, "remaining_count": len(value) - len(preview)})
+        return preview
+    return value
 
 
 class SQLiteJobStore:
@@ -395,9 +427,10 @@ class SQLiteJobStore:
                 raise JobStateTransitionError(
                     f"job {job_id!r} is not running or pending from {current.status!r}"
                 )
-            if next_status != current.status and next_status not in _JOB_STATUS_TRANSITIONS[
-                current.status
-            ]:
+            if (
+                next_status != current.status
+                and next_status not in _JOB_STATUS_TRANSITIONS[current.status]
+            ):
                 connection.rollback()
                 raise JobStateTransitionError(
                     f"invalid job transition {current.status!r} -> {next_status!r}"
@@ -553,9 +586,7 @@ class SQLiteJobStore:
             existing_owner = str(row["owner_job_id"])
             if existing_owner != owner_job_id:
                 connection.rollback()
-                raise JobLockConflictError(
-                    f"lock {lock_id!r} is owned by job {existing_owner!r}"
-                )
+                raise JobLockConflictError(f"lock {lock_id!r} is owned by job {existing_owner!r}")
             metadata = decode_metadata(row["metadata_json"])
             metadata["heartbeat_at"] = heartbeat_at
             if metadata_update:

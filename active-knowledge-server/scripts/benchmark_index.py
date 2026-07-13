@@ -21,7 +21,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
 
-from active_knowledge_server.cli import IndexCommandInterrupted, _run_index_command, main as cli_main
+from active_knowledge_server.cli import (
+    IndexCommandInterrupted,
+    _run_index_command,
+)
+from active_knowledge_server.cli import (
+    main as cli_main,
+)
 from active_knowledge_server.config.loader import ConfigDict, resolve_config, set_nested
 from active_knowledge_server.connectors.source_docs import SourceDocsConnector
 from active_knowledge_server.connectors.workspace import WorkspaceConnector
@@ -411,8 +417,7 @@ def run_sample(
     notes: list[str] = []
     if cache_mode == "hot" and args.mode == "incremental":
         notes.append(
-            "Hot incremental samples may converge to near-noop runs "
-            "when sources do not change."
+            "Hot incremental samples may converge to near-noop runs when sources do not change."
         )
 
     measurement = measure_index_run(
@@ -852,9 +857,7 @@ def extract_result_task_stats(result_payload: dict[str, object]) -> dict[str, ob
     job = extract_result_job_mapping(result_payload)
     keys = ("tasks_total", "tasks_applied", "tasks_skipped", "tasks_failed")
     derived = {
-        key.replace("tasks_", ""): job.get(key)
-        for key in keys
-        if isinstance(job.get(key), int)
+        key.replace("tasks_", ""): job.get(key) for key in keys if isinstance(job.get(key), int)
     }
     if "replayed" not in derived:
         derived["replayed"] = 0
@@ -1045,9 +1048,7 @@ def interrupt_after_task_percent_context(percent: int):
             state["threshold"] = threshold
         if applied_count >= int(threshold):
             state["triggered"] = True
-            raise KeyboardInterrupt(
-                f"benchmark interrupt after {percent}% of applied tasks"
-            )
+            raise KeyboardInterrupt(f"benchmark interrupt after {percent}% of applied tasks")
         return result
 
     pipeline_module.record_task_applied_checkpoint = _wrapped
@@ -1079,9 +1080,11 @@ def measure_index_run(
     if progress_callback is None:
         callback = progress.observe
     else:
+
         def callback(event) -> None:
             progress.observe(event)
             progress_callback(event)
+
     rss_before = current_rss_bytes()
     cpu_before = time.process_time()
     wall_before = time.perf_counter()
@@ -1205,7 +1208,9 @@ def build_record(
         },
         "workdir": str(workdir),
         "result_status": str(
-            result_payload.get("result_status", measurement.command_payload.get("status", "unknown"))
+            result_payload.get(
+                "result_status", measurement.command_payload.get("status", "unknown")
+            )
         ),
         "wall_seconds": round(measurement.wall_seconds, 6),
         "cpu_seconds": round(measurement.cpu_seconds, 6),
@@ -1284,9 +1289,7 @@ def build_interrupt_summary(
         "total_wall_seconds": round(interrupted.wall_seconds + resumed.wall_seconds, 6),
         "expected_remaining_fraction": round(remaining_fraction, 4),
         "expected_remaining_wall_seconds": round(expected_remaining_wall_seconds, 6),
-        "resume_vs_expected_remaining_ratio": (
-            None if ratio is None else round(ratio, 4)
-        ),
+        "resume_vs_expected_remaining_ratio": (None if ratio is None else round(ratio, 4)),
         "interrupted_status": str(interrupted.command_payload.get("status", "unknown")),
     }
 
@@ -1357,9 +1360,7 @@ def run_validate_command(
         ),
         "error_check_count": (
             sum(
-                1
-                for item in checks
-                if isinstance(item, dict) and str(item.get("level")) == "error"
+                1 for item in checks if isinstance(item, dict) and str(item.get("level")) == "error"
             )
             if isinstance(checks, list)
             else 0

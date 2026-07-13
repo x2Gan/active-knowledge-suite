@@ -157,7 +157,9 @@ def _origin_blocking_response(
         )
 
     normalized_origin = origin.strip().lower()
-    allowed_origins = {value.strip().lower() for value in context.config.server.http.allowed_origins}
+    allowed_origins = {
+        value.strip().lower() for value in context.config.server.http.allowed_origins
+    }
     if normalized_origin not in allowed_origins:
         return _blocked_response(
             status_code=403,
@@ -190,7 +192,9 @@ def _auth_blocking_response(
             suggested_action="Configure server.http.auth_provider=token for V1 HTTP deployments.",
             details={"auth_provider": http.auth_provider},
         )
-    expected_token = _configured_token(http.token.env if http.token is not None else None, context.env)
+    expected_token = _configured_token(
+        http.token.env if http.token is not None else None, context.env
+    )
     if expected_token is None:
         return _blocked_response(
             status_code=401,

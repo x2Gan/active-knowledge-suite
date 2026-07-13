@@ -33,9 +33,7 @@ def resolve_model(tmp_path: Path, overrides: ConfigDict | None = None) -> Active
             "baseline_branch": "origin/main",
         },
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",
@@ -82,7 +80,9 @@ def test_snapshot_id_is_stable_for_unchanged_workspace(tmp_path: Path) -> None:
     config = resolve_model(tmp_path)
     workspace_root = Path(config.project.workspace_root)
     (workspace_root / "src").mkdir()
-    (workspace_root / "src" / "main.c").write_text("int main(void) { return 0; }\n", encoding="utf-8")
+    (workspace_root / "src" / "main.c").write_text(
+        "int main(void) { return 0; }\n", encoding="utf-8"
+    )
     (workspace_root / "README.md").write_text("# Demo\n", encoding="utf-8")
 
     collector = SnapshotCollector.from_config(config, cwd=tmp_path)
@@ -108,7 +108,10 @@ def test_snapshot_id_changes_when_workspace_inventory_changes(tmp_path: Path) ->
     second = collector.collect(created_at="2026-05-20T10:05:00Z")
 
     assert first.snapshot_id != second.snapshot_id
-    assert first.snapshot_record.metadata["workspace_inventory_hash"] != second.snapshot_record.metadata["workspace_inventory_hash"]
+    assert (
+        first.snapshot_record.metadata["workspace_inventory_hash"]
+        != second.snapshot_record.metadata["workspace_inventory_hash"]
+    )
 
 
 def test_snapshot_collector_persists_stable_record_and_current_alias(tmp_path: Path) -> None:

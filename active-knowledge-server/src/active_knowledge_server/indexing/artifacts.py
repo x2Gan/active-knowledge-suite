@@ -291,8 +291,7 @@ def decode_indexed_code_artifact_payload(payload: Mapping[str, object]) -> Index
             _decode_chunk_record(item) for item in cast_mapping_seq(payload.get("chunk_records"))
         ),
         entity_records=tuple(
-            _decode_entity_record(item)
-            for item in cast_mapping_seq(payload.get("entity_records"))
+            _decode_entity_record(item) for item in cast_mapping_seq(payload.get("entity_records"))
         ),
         relation_records=tuple(
             _decode_relation_record(item)
@@ -345,8 +344,7 @@ def decode_indexed_documents_artifact_payload(payload: Mapping[str, object]) -> 
             _decode_chunk_record(item) for item in cast_mapping_seq(payload.get("chunk_records"))
         ),
         entity_records=tuple(
-            _decode_entity_record(item)
-            for item in cast_mapping_seq(payload.get("entity_records"))
+            _decode_entity_record(item) for item in cast_mapping_seq(payload.get("entity_records"))
         ),
         evidence_records=tuple(
             _decode_evidence_record(item)
@@ -355,9 +353,7 @@ def decode_indexed_documents_artifact_payload(payload: Mapping[str, object]) -> 
         vector_writes=tuple(
             _decode_vector_write(item) for item in cast_mapping_seq(payload.get("vector_writes"))
         ),
-        embedding_preparation=_decode_embedding_preparation(
-            payload.get("embedding_preparation")
-        ),
+        embedding_preparation=_decode_embedding_preparation(payload.get("embedding_preparation")),
         warnings=tuple(
             _decode_document_warning(item) for item in cast_mapping_seq(payload.get("warnings"))
         ),

@@ -1024,9 +1024,7 @@ def is_missing_table_error(exc: sqlite3.OperationalError) -> bool:
     """Return whether one SQLite read failed because the physical table is absent."""
 
     message = str(exc).lower()
-    return message.startswith("no such table:") or message.startswith(
-        "no such virtual table:"
-    )
+    return message.startswith("no such table:") or message.startswith("no such virtual table:")
 
 
 def is_major_version_change(current: str | None, target: str) -> bool:
@@ -1384,9 +1382,7 @@ class SQLiteStorageReader:
                         physical_object_id=record.relation_id,
                         source_index=merged_source,
                         record=relation,
-                        replaced_from=tuple(
-                            relation_resolution.chain + src.chain + dst.chain
-                        ),
+                        replaced_from=tuple(relation_resolution.chain + src.chain + dst.chain),
                     )
                 )
                 seen.add(record.relation_id)
@@ -2121,9 +2117,8 @@ class SQLiteStorageReader:
             return True
         normalized_scope = normalize_path_scope(scope.path_scope)
         normalized_path = normalize_path_scope(relative_path)
-        return (
-            normalized_path == normalized_scope
-            or normalized_path.startswith(f"{normalized_scope}/")
+        return normalized_path == normalized_scope or normalized_path.startswith(
+            f"{normalized_scope}/"
         )
 
     def _query_rows(
@@ -2134,7 +2129,7 @@ class SQLiteStorageReader:
     ) -> tuple[sqlite3.Row, ...]:
         if not path.exists():
             return ()
-        with sqlite_connection(path) as connection:
+        with sqlite_readonly_connection(path) as connection:
             try:
                 rows = connection.execute(query, params).fetchall()
             except sqlite3.OperationalError as exc:
@@ -2146,7 +2141,7 @@ class SQLiteStorageReader:
     def _query_one(self, path: Path, query: str, params: tuple[Any, ...]) -> sqlite3.Row | None:
         if not path.exists():
             return None
-        with sqlite_connection(path) as connection:
+        with sqlite_readonly_connection(path) as connection:
             try:
                 row = connection.execute(query, params).fetchone()
             except sqlite3.OperationalError as exc:
@@ -2426,7 +2421,9 @@ class SQLiteStorageWriter:
         ):
             apply(self._transaction_connection)
             return
-        with sqlite_connection(self._metadata_path, pragma_profile=self._pragma_profile) as connection:
+        with sqlite_connection(
+            self._metadata_path, pragma_profile=self._pragma_profile
+        ) as connection:
             apply(connection)
             connection.commit()
 
@@ -2451,6 +2448,17 @@ def sqlite_connection(
     return connection
 
 
+def sqlite_readonly_connection(path: Path) -> sqlite3.Connection:
+    """Open an existing SQLite database with writes prohibited by SQLite itself."""
+
+    if not path.exists():
+        raise FileNotFoundError(path)
+    connection = sqlite3.connect(f"file:{path.resolve()}?mode=ro", uri=True)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA foreign_keys = ON")
+    return connection
+
+
 def apply_sqlite_pragma_profile(
     connection: sqlite3.Connection,
     pragma_profile: SQLitePragmaProfile,
@@ -2461,14 +2469,12 @@ def apply_sqlite_pragma_profile(
     row = connection.execute(f"PRAGMA journal_mode = {journal_mode}").fetchone()
     if row is None or str(row[0]).lower() != pragma_profile.journal_mode:
         raise SQLiteMigrationError(
-            "failed to apply configured SQLite journal mode "
-            f"{pragma_profile.journal_mode!r}"
+            f"failed to apply configured SQLite journal mode {pragma_profile.journal_mode!r}"
         )
     connection.execute(f"PRAGMA synchronous = {pragma_profile.synchronous.upper()}")
     if pragma_profile.wal_autocheckpoint_pages is not None:
         connection.execute(
-            "PRAGMA wal_autocheckpoint = "
-            f"{int(pragma_profile.wal_autocheckpoint_pages)}"
+            f"PRAGMA wal_autocheckpoint = {int(pragma_profile.wal_autocheckpoint_pages)}"
         )
 
 
@@ -2502,7 +2508,7 @@ def read_sqlite_runtime_settings(
 
     if not path.exists():
         return None
-    with sqlite_connection(path, pragma_profile=pragma_profile) as connection:
+    with sqlite_readonly_connection(path) as connection:
         journal_mode_row = connection.execute("PRAGMA journal_mode").fetchone()
         synchronous_row = connection.execute("PRAGMA synchronous").fetchone()
         wal_autocheckpoint_row = connection.execute("PRAGMA wal_autocheckpoint").fetchone()
@@ -2510,7 +2516,9 @@ def read_sqlite_runtime_settings(
     synchronous_value = None if synchronous_row is None else int(synchronous_row[0])
     return {
         "journal_mode": None if journal_mode_row is None else str(journal_mode_row[0]).lower(),
-        "synchronous": None if synchronous_value is None else synchronous_map.get(
+        "synchronous": None
+        if synchronous_value is None
+        else synchronous_map.get(
             synchronous_value,
             str(synchronous_value),
         ),
@@ -2782,13 +2790,9 @@ def scope_for_record(
 ) -> QueryScope:
     return QueryScope(
         snapshot_id=snapshot_id,
-        profile_id=(
-            query_scope.profile_id if query_scope.profile_id != ALL_SCOPE else profile_id
-        ),
+        profile_id=(query_scope.profile_id if query_scope.profile_id != ALL_SCOPE else profile_id),
         source_scope=(
-            query_scope.source_scope
-            if query_scope.source_scope != ALL_SCOPE
-            else source_scope
+            query_scope.source_scope if query_scope.source_scope != ALL_SCOPE else source_scope
         ),
         path_scope=query_scope.path_scope,
         include_inactive=query_scope.include_inactive,
@@ -2838,7 +2842,7 @@ def query_scoped_rows_by_column(
     add_scope_filters(query_parts, params, scope)
     query += "".join(query_parts)
     query += f" ORDER BY {primary_key_for_table(table)} ASC"
-    with sqlite_connection(path) as connection:
+    with sqlite_readonly_connection(path) as connection:
         rows = connection.execute(query, tuple(params)).fetchall()
     return cast(tuple[sqlite3.Row, ...], tuple(rows))
 
@@ -2861,7 +2865,7 @@ def query_evidence_for_chunk(
     add_scope_filters(query_parts, params, scope)
     query += "".join(query_parts)
     query += " ORDER BY evidence_id ASC"
-    with sqlite_connection(path) as connection:
+    with sqlite_readonly_connection(path) as connection:
         rows = connection.execute(query, tuple(params)).fetchall()
     return cast(tuple[sqlite3.Row, ...], tuple(rows))
 
@@ -2886,7 +2890,7 @@ def query_relations_for_entities(
     add_scope_filters(query_parts, params, scope)
     query += "".join(query_parts)
     query += " ORDER BY relation_id ASC"
-    with sqlite_connection(path) as connection:
+    with sqlite_readonly_connection(path) as connection:
         rows = connection.execute(query, tuple(params)).fetchall()
     return tuple(row_to_relation_record(cast(sqlite3.Row, row)) for row in rows)
 
@@ -2916,7 +2920,7 @@ def query_vector_refs_for_objects(
         query += " AND (source_scope = ? OR source_scope = ?)"
         params.extend([scope.source_scope, ALL_SCOPE])
     query += " ORDER BY vector_ref_id ASC"
-    with sqlite_connection(path) as connection:
+    with sqlite_readonly_connection(path) as connection:
         rows = connection.execute(query, tuple(params)).fetchall()
     return tuple(row_to_vector_ref_record(cast(sqlite3.Row, row)) for row in rows)
 

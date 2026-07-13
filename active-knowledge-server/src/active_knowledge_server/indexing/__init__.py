@@ -117,6 +117,7 @@ from active_knowledge_server.indexing.workspace_map import (
     WorkspaceProjectionView,
     WorkspaceTreeNode,
     WorkspaceViewItem,
+    load_workspace_map_artifact,
 )
 
 __all__ = [
@@ -172,6 +173,7 @@ __all__ = [
     "WorkspaceProjectionView",
     "WorkspaceTreeNode",
     "WorkspaceViewItem",
+    "load_workspace_map_artifact",
     "count_indexable_workspace_files",
     "compute_profile_manifest_hash",
     "compute_profile_record_id",

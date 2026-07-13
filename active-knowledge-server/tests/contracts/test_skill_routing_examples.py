@@ -103,7 +103,9 @@ def _load_spec() -> dict[str, Any]:
 
 
 def _fake_query_result(request: QueryRequest) -> QueryResult:
-    profile_id = request.profile_id if request.profile_id not in (None, "", "auto") else "not_required"
+    profile_id = (
+        request.profile_id if request.profile_id not in (None, "", "auto") else "not_required"
+    )
     snapshot_id = request.snapshot_id or "current"
     return QueryResult(
         tool_name=request.caller_tool,
@@ -159,7 +161,9 @@ def _workspace_artifact(workspace_root: Path) -> WorkspaceMapArtifact:
     )
 
 
-def test_skill_routing_examples_reference_registered_query_tools(tmp_path: Path, monkeypatch) -> None:
+def test_skill_routing_examples_reference_registered_query_tools(
+    tmp_path: Path, monkeypatch
+) -> None:
     spec = _load_spec()
     resolved = _resolved_config(tmp_path)
     runtime = create_fastmcp_app(resolved, cwd=tmp_path)

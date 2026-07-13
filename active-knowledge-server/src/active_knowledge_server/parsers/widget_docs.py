@@ -8,6 +8,6 @@ from active_knowledge_server.parsers.markdown import ParsedDocument, parse_sourc
 
 
 def parse_widget_doc(path: str | Path, *, text: str | None = None) -> ParsedDocument:
-	"""Parse a widget source document using widget-specific front matter normalization."""
+    """Parse a widget source document using widget-specific front matter normalization."""
 
-	return parse_source_document(path, text=text, category="widgets")
+    return parse_source_document(path, text=text, category="widgets")

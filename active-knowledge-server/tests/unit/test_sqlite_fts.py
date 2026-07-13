@@ -232,9 +232,7 @@ def test_writer_applies_configured_sqlite_pragmas(tmp_path: Path) -> None:
         transaction_connection = writer._transaction_connection
         assert transaction_connection is not None
         synchronous = transaction_connection.execute("PRAGMA synchronous").fetchone()
-        wal_autocheckpoint = transaction_connection.execute(
-            "PRAGMA wal_autocheckpoint"
-        ).fetchone()
+        wal_autocheckpoint = transaction_connection.execute("PRAGMA wal_autocheckpoint").fetchone()
         assert synchronous is not None
         assert int(synchronous[0]) == 1
         assert wal_autocheckpoint is not None
@@ -551,9 +549,9 @@ def test_tombstone_file_cascades_and_hides_baseline_evidence(tmp_path: Path) -> 
     assert reader.logical_relations(scope) == ()
     assert reader.logical_evidence(scope) == ()
     assert reader.iter_vector_refs(scope) == ()
-    assert reader.search_fts(
-        FTSQuery(index_name="doc_fts", query="queue handler", scope=scope)
-    ) == ()
+    assert (
+        reader.search_fts(FTSQuery(index_name="doc_fts", query="queue handler", scope=scope)) == ()
+    )
 
 
 def test_replace_object_api_prefers_overlay_symbol_for_old_baseline_id(

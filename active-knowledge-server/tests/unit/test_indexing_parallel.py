@@ -22,7 +22,9 @@ def test_resolve_indexing_workers_caps_auto_conservatively() -> None:
     assert resolved.to_dict()["reason"] == "auto"
 
 
-def test_resolve_indexing_workers_keeps_code_thread_auto_serial_for_small_and_medium_repos() -> None:
+def test_resolve_indexing_workers_keeps_code_thread_auto_serial_for_small_and_medium_repos() -> (
+    None
+):
     resolved = resolve_indexing_workers("auto", task_count=621, phase="code", cpu_count=8)
 
     assert resolved.workers == 1

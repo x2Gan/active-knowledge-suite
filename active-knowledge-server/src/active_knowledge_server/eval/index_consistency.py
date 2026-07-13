@@ -7,7 +7,6 @@ import json
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
-from typing import Any
 
 from active_knowledge_server.config.schema import ActiveKnowledgeConfig
 from active_knowledge_server.storage import QueryScope
@@ -163,9 +162,7 @@ def _record_payload(record: object) -> dict[str, object]:
     else:
         payload = dict(vars(record))
     return {
-        str(key): value
-        for key, value in payload.items()
-        if key not in {"created_at", "updated_at"}
+        str(key): value for key, value in payload.items() if key not in {"created_at", "updated_at"}
     }
 
 

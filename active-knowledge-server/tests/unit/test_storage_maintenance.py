@@ -43,9 +43,7 @@ def resolve_model(tmp_path: Path) -> ActiveKnowledgeConfig:
         },
         "project": {"workspace_root": str(workspace)},
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",

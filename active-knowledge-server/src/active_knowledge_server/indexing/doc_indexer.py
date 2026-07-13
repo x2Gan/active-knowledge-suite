@@ -20,15 +20,15 @@ from active_knowledge_server.connectors.source_docs import (
     SourceDocsManifest,
     SourceDocsWarning,
 )
+from active_knowledge_server.indexing.embedding_cache import (
+    IndexEmbeddingCacheStore,
+    prepare_cached_embeddings,
+)
 from active_knowledge_server.indexing.embeddings import (
     EMBEDDING_PREPARATION_SCHEMA_VERSION,
     EmbeddingInput,
     EmbeddingPreparationResult,
     embed_text_locally,
-)
-from active_knowledge_server.indexing.embedding_cache import (
-    IndexEmbeddingCacheStore,
-    prepare_cached_embeddings,
 )
 from active_knowledge_server.indexing.parallel import (
     parallel_map_ordered,
@@ -436,9 +436,7 @@ class DocumentIndexer:
                     "embedding_seconds": round(embedding_seconds, 6),
                 },
                 "embedding_cache": (
-                    {}
-                    if prepared_embeddings is None
-                    else prepared_embeddings.cache_stats.to_dict()
+                    {} if prepared_embeddings is None else prepared_embeddings.cache_stats.to_dict()
                 ),
                 "diagnostics": {
                     "slowest_items": _top_slowest_items(slowest_items),
@@ -1341,11 +1339,7 @@ def _top_slowest_items(
     limit: int = 5,
 ) -> tuple[dict[str, object], ...]:
     ranked = sorted(
-        (
-            dict(item)
-            for item in items
-            if isinstance(item.get("elapsed_seconds"), (int, float))
-        ),
+        (dict(item) for item in items if isinstance(item.get("elapsed_seconds"), (int, float))),
         key=lambda item: float(item["elapsed_seconds"]),
         reverse=True,
     )

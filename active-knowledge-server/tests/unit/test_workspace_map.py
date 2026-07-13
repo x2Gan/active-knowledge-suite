@@ -42,9 +42,7 @@ def resolve_model(tmp_path: Path, overrides: ConfigDict | None = None) -> Active
             }
         },
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",
@@ -139,9 +137,7 @@ def test_workspace_map_builder_projects_active_paths_and_profiles(tmp_path: Path
     assert artifact_path.name == "current.json"
     payload = json.loads(artifact_path.read_text(encoding="utf-8"))
 
-    root_children = {
-        child["path"] for child in payload["workspace_tree"]["children"]
-    }
+    root_children = {child["path"] for child in payload["workspace_tree"]["children"]}
     assert {"packages", "ui", "uiframework", "framework", "build", "configs"} <= root_children
 
     layer_items = {item["name"]: item for item in payload["views"]["layer"]["items"]}

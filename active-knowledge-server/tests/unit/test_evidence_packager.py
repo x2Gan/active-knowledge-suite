@@ -6,7 +6,7 @@ from pathlib import Path
 from active_knowledge_server.config.loader import ConfigDict, resolve_config
 from active_knowledge_server.config.schema import ActiveKnowledgeConfig
 from active_knowledge_server.models.query import QueryRequest
-from active_knowledge_server.models.routing import RouteTraceEntry, RouterDecision, ToolPlan
+from active_knowledge_server.models.routing import RouterDecision, RouteTraceEntry, ToolPlan
 from active_knowledge_server.query import EvidencePackager, QueryService
 from active_knowledge_server.query.rerank import FusionCandidate, RetrievalSignal
 from active_knowledge_server.query.retrievers import (
@@ -86,9 +86,7 @@ def resolve_model(tmp_path: Path, overrides: ConfigDict | None = None) -> Active
             "default_profile": "auto",
         },
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",

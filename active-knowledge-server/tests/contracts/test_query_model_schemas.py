@@ -5,7 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from active_knowledge_server.models import Candidate, EvidenceRef, QueryRequest, QueryResult, Warning
+from active_knowledge_server.models import (
+    Candidate,
+    EvidenceRef,
+    QueryRequest,
+    QueryResult,
+    Warning,
+)
 
 SNAPSHOT_DIR = Path(__file__).with_name("snapshots")
 

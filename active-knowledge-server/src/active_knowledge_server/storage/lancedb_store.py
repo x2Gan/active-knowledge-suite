@@ -204,7 +204,8 @@ class LanceDBVectorReader:
 
         expected_model = request.embedding_model_version or self._default_embedding_model_version
         live_vector_refs = {
-            item.vector_ref_id: item for item in self._metadata_reader.iter_vector_refs(request.scope)
+            item.vector_ref_id: item
+            for item in self._metadata_reader.iter_vector_refs(request.scope)
         }
         live_chunks = {
             item.logical_object_id: live_chunk(item)
@@ -422,7 +423,10 @@ class LanceDBVectorWriter:
 
         root = self._target_root
         for object_type, new_rows in rows_by_type.items():
-            if self._request.target == "baseline" and self._request.operation_mode == "baseline_publish":
+            if (
+                self._request.target == "baseline"
+                and self._request.operation_mode == "baseline_publish"
+            ):
                 rows = list(load_collection_rows(root, object_type))
                 row_index = {row.vector_ref_id: index for index, row in enumerate(rows)}
                 for row in new_rows:
@@ -665,10 +669,7 @@ def append_collection_segment(
     safe_job_id = _segment_job_id(job_id)
     filename = f"{safe_job_id}-part-{_next_segment_part(root, object_type, safe_job_id):06d}{_SEGMENT_FILE_SUFFIX}"
     path = directory / filename
-    lines = [
-        json.dumps(vector_row_to_dict(row), ensure_ascii=True, sort_keys=True)
-        for row in rows
-    ]
+    lines = [json.dumps(vector_row_to_dict(row), ensure_ascii=True, sort_keys=True) for row in rows]
     _atomic_write_text(path, "".join(f"{line}\n" for line in lines))
     segment_write = _VectorSegmentWrite(
         filename=filename,
@@ -731,7 +732,9 @@ def write_manifest(root: Path) -> None:
     for object_type in _COLLECTIONS:
         compacted_rows = _load_compacted_collection_rows(root, object_type)
         segments = [path.name for path in _segment_paths(root, object_type)]
-        segment_row_count = sum(len(_load_segment_rows(path)) for path in _segment_paths(root, object_type))
+        segment_row_count = sum(
+            len(_load_segment_rows(path)) for path in _segment_paths(root, object_type)
+        )
         if not compacted_rows and not segments:
             continue
         last_compaction = _manifest_collection_entry(previous_manifest, object_type).get(
@@ -775,7 +778,10 @@ def maybe_compact_collection(
     if not segment_paths:
         return False
     segment_row_count = int(collection.get("segment_row_count", 0))
-    if len(segment_paths) < _COMPACTION_SEGMENT_THRESHOLD and segment_row_count < _COMPACTION_ROW_THRESHOLD:
+    if (
+        len(segment_paths) < _COMPACTION_SEGMENT_THRESHOLD
+        and segment_row_count < _COMPACTION_ROW_THRESHOLD
+    ):
         return False
     rows = load_collection_rows(root, object_type)
     write_collection_rows(
@@ -860,8 +866,7 @@ def _next_segment_part(root: Path, object_type: VectorObjectType, job_id: str) -
 def _segment_job_id(job_id: str | None) -> str:
     raw = (job_id or _DEFAULT_SEGMENT_JOB_ID).strip()
     cleaned = "".join(
-        character if character.isalnum() or character in {"-", "_"} else "-"
-        for character in raw
+        character if character.isalnum() or character in {"-", "_"} else "-" for character in raw
     )
     return cleaned or _DEFAULT_SEGMENT_JOB_ID
 

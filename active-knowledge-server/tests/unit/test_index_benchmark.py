@@ -102,9 +102,7 @@ def _record(
                 batch_size if max_files_per_transaction is None else max_files_per_transaction
             ),
             "max_records_per_transaction": (
-                2048
-                if max_records_per_transaction is None
-                else max_records_per_transaction
+                2048 if max_records_per_transaction is None else max_records_per_transaction
             ),
             "commit_interval_ms": commit_interval_ms,
         },
@@ -211,9 +209,7 @@ def test_summarize_index_benchmark_records_recommends_fastest_stable_scenario() 
     assert recommendation.key.writer_max_records_per_transaction == 2048
     assert recommendation.key.writer_commit_interval_ms == 500
 
-    by_workers = {
-        summary.key.workers_requested: summary for summary in report.scenario_summaries
-    }
+    by_workers = {summary.key.workers_requested: summary for summary in report.scenario_summaries}
     assert by_workers["4"].speedup_vs_reference_p50 == pytest.approx(10.0 / 6.0)
     assert "memory_gt_2x_reference" in by_workers["8"].risk_flags
     assert "wal_larger_than_db" in by_workers["8"].risk_flags

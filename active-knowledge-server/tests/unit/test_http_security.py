@@ -42,7 +42,11 @@ def _resolved_config(
                 "require_auth": require_auth,
                 "auth_provider": auth_provider,
                 "allowed_origins": allowed_origins
-                or (["http://127.0.0.1", "http://localhost"] if deployment_mode == "local_single_user" else ["https://chatgpt.com"]),
+                or (
+                    ["http://127.0.0.1", "http://localhost"]
+                    if deployment_mode == "local_single_user"
+                    else ["https://chatgpt.com"]
+                ),
             },
         },
     }
@@ -60,7 +64,9 @@ def _resolved_config(
 def _read_audit_events(runtime: object) -> list[dict[str, object]]:
     runtime.context.audit_logger.close()
     audit_path = runtime.context.layout.local_logs_dir / "audit.log"
-    return [json.loads(line) for line in audit_path.read_text(encoding="utf-8").splitlines() if line]
+    return [
+        json.loads(line) for line in audit_path.read_text(encoding="utf-8").splitlines() if line
+    ]
 
 
 def test_local_loopback_http_allows_unauthenticated_requests_and_audits(tmp_path: Path) -> None:

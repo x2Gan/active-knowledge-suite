@@ -11,7 +11,11 @@ from typing import Final
 
 from active_knowledge_server.config.loader import resolve_runtime_path
 from active_knowledge_server.config.schema import ActiveKnowledgeConfig
-from active_knowledge_server.connectors import RepositoryInfo, WorkspaceConnector, WorkspaceInventory
+from active_knowledge_server.connectors import (
+    RepositoryInfo,
+    WorkspaceConnector,
+    WorkspaceInventory,
+)
 from active_knowledge_server.storage import SnapshotRecord, StorageWriter
 
 SNAPSHOT_COLLECTOR_SCHEMA_VERSION: Final = "snapshot_collector.v1"

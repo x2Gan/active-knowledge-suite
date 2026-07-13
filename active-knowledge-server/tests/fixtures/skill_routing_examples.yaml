@@ -239,6 +239,7 @@ forbidden_dependencies:
     - ops_index_status
     - ops_start_index
     - ops_cancel_index
+    - ops_resume_index
     - ops_list_profiles
     - ops_list_sources
   storage_terms:

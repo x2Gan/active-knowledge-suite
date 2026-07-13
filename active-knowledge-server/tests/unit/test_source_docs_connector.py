@@ -60,8 +60,7 @@ def test_source_docs_scan_builds_stable_manifest_and_skips_unsupported_areas(
     assert [entry.format for entry in first.files] == ["markdown", "html", "markdown"]
     assert first.manifest_hash == second.manifest_hash
     assert any(
-        warning.code == "source_docs.unsupported_area"
-        and warning.details["area"] == "experimental"
+        warning.code == "source_docs.unsupported_area" and warning.details["area"] == "experimental"
         for warning in first.warnings
     )
     categories = {category.name: category for category in first.categories}

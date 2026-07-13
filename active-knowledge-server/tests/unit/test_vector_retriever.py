@@ -40,9 +40,7 @@ def resolve_model(tmp_path: Path, overrides: ConfigDict | None = None) -> Active
             "default_profile": "auto",
         },
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",
@@ -137,7 +135,9 @@ def test_vector_retriever_searches_baseline_and_delta_and_applies_source_index(
     assert result.retrieval_mode == "vector"
     assert result.fallback_matches == ()
     assert [item.source_index for item in result.matches] == ["overlay", "baseline"]
-    assert all(item.match_reason.startswith("matched semantic similarity") for item in result.matches)
+    assert all(
+        item.match_reason.startswith("matched semantic similarity") for item in result.matches
+    )
     assert {item.relative_path for item in result.matches} == {
         "knowledge-sources/api/baseline_sensor.md",
         "knowledge-sources/api/overlay_sensor.md",

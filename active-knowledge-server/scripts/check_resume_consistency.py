@@ -16,6 +16,8 @@ from typing import Any
 from active_knowledge_server.cli import (
     IndexCommandInterrupted,
     _run_index_command,
+)
+from active_knowledge_server.cli import (
     main as cli_main,
 )
 from active_knowledge_server.config.loader import ConfigDict, resolve_config, set_nested
@@ -388,7 +390,9 @@ def run_cli_json(
     stdout = io.StringIO()
     stderr = io.StringIO()
     with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-        exit_code = cli_main([command, *build_cli_common_args(args=args, workdir=workdir), *extra_args])
+        exit_code = cli_main(
+            [command, *build_cli_common_args(args=args, workdir=workdir), *extra_args]
+        )
     payload = json.loads(stdout.getvalue())
     if isinstance(payload, dict):
         payload["exit_code"] = exit_code
@@ -410,7 +414,9 @@ def summarize_validate_payload(payload: dict[str, object]) -> dict[str, object]:
         )
         if isinstance(payload.get("checks"), list)
         else 0,
-        "storage_status": storage_report.get("status") if isinstance(storage_report, dict) else None,
+        "storage_status": storage_report.get("status")
+        if isinstance(storage_report, dict)
+        else None,
     }
 
 
@@ -461,13 +467,13 @@ def build_resume_job_check(
     interrupted_job = interrupted_job if isinstance(interrupted_job, dict) else {}
     resumed_flag = bool(resumed_job.get("resumed"))
     latest_status_ok = latest_job.get("status") in {"ready", "partial_ready"}
-    skipped_positive = _safe_int(latest_job.get("tasks_skipped")) > 0 or _safe_int(
-        resumed_job.get("tasks_skipped")
-    ) > 0
-    same_job_id = (
-        bool(interrupted_job.get("job_id"))
-        and interrupted_job.get("job_id") == resumed_job.get("job_id")
+    skipped_positive = (
+        _safe_int(latest_job.get("tasks_skipped")) > 0
+        or _safe_int(resumed_job.get("tasks_skipped")) > 0
     )
+    same_job_id = bool(interrupted_job.get("job_id")) and interrupted_job.get(
+        "job_id"
+    ) == resumed_job.get("job_id")
     return {
         "ok": resumed_flag and latest_status_ok and skipped_positive and same_job_id,
         "same_job_id": same_job_id,
@@ -497,7 +503,14 @@ def report_status(
 
 
 def build_cli_common_args(*, args: argparse.Namespace, workdir: Path) -> list[str]:
-    argv = ["--workdir", str(workdir), "--config", str(args.config), "--workspace", str(args.workspace)]
+    argv = [
+        "--workdir",
+        str(workdir),
+        "--config",
+        str(args.config),
+        "--workspace",
+        str(args.workspace),
+    ]
     if args.source_docs_root is not None:
         argv.extend(["--source-docs-root", str(args.source_docs_root)])
     if args.profile is not None:

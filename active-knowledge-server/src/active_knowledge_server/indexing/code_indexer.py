@@ -785,8 +785,8 @@ class CodeIndexer:
                             end_line=relation.line_number,
                             condition_expr=relation.condition_expr,
                             condition_macros=relation.condition_macros,
-                            )
                         )
+                    )
 
         runtime_patterns = RuntimePatternExtractor().collect(
             snapshot_id=snapshot_id,
@@ -799,9 +799,7 @@ class CodeIndexer:
         relation_records.extend(runtime_patterns.relation_records)
         evidence_records.extend(runtime_patterns.evidence_records)
 
-        report_finalize(
-            "Finalizing code index bundle for overlay apply"
-        )
+        report_finalize("Finalizing code index bundle for overlay apply")
         return IndexedCode(
             schema_version=CODE_INDEXER_SCHEMA_VERSION,
             snapshot_id=snapshot_id,
@@ -1108,11 +1106,7 @@ def _top_slowest_items(
     limit: int = 5,
 ) -> tuple[dict[str, object], ...]:
     ranked = sorted(
-        (
-            dict(item)
-            for item in items
-            if isinstance(item.get("elapsed_seconds"), (int, float))
-        ),
+        (dict(item) for item in items if isinstance(item.get("elapsed_seconds"), (int, float))),
         key=lambda item: float(item["elapsed_seconds"]),
         reverse=True,
     )

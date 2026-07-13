@@ -9,8 +9,8 @@ import yaml
 
 from active_knowledge_server.config.loader import ConfigDict, resolve_config
 from active_knowledge_server.config.schema import ActiveKnowledgeConfig
-from active_knowledge_server.query import QueryRouter
 from active_knowledge_server.models import QueryRequest
+from active_knowledge_server.query import QueryRouter
 
 
 @dataclass(frozen=True)
@@ -82,9 +82,7 @@ def resolve_model(tmp_path: Path, overrides: ConfigDict | None = None) -> Active
             "default_profile": "auto",
         },
         "storage": {
-            "baseline": {
-                "manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")
-            },
+            "baseline": {"manifest": str(tmp_path / ".active-kb" / "baseline" / "manifest.json")},
             "metadata": {
                 "path": str(tmp_path / ".active-kb" / "baseline" / "db" / "metadata.db"),
                 "mode": "readwrite",
@@ -140,7 +138,9 @@ def test_query_router_matches_fixture_intents(router: QueryRouter, case: dict[st
     assert decision.selected_granularity == expected["selected_granularity"]
     assert decision.tool_plan.primary_tool == expected["primary_tool"]
     assert decision.tool_plan.route_mode == expected["route_mode"]
-    assert expected["forbidden_intents"] == [] or decision.intent not in expected["forbidden_intents"]
+    assert (
+        expected["forbidden_intents"] == [] or decision.intent not in expected["forbidden_intents"]
+    )
     signal_types = {signal.type for signal in decision.matched_signals}
     assert set(expected["required_signal_types"]).issubset(signal_types)
 
